@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "145879509859",
+    "project_id": "grillpizza-5beea",
+    "storage_bucket": "grillpizza-5beea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:145879509859:android:7a4927682a9596bd9f0156",
+        "android_client_info": {
+          "package_name": "hr.ferit.grillpizza"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_cv_JQYiXjcdjeYC-D38rbLtVeeeNgzY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
