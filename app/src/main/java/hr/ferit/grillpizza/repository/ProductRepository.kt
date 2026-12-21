@@ -28,8 +28,12 @@ class ProductRepository(
 
             if (snapshot != null) {
                 val products = snapshot.documents.mapNotNull { document ->
-                    document.toObject(Product::class.java)
-                        ?.copy(id = document.id)
+                    try {
+                        document.toObject(Product::class.java)?.copy(id = document.id)
+                    } catch (e: Exception) {
+                        android.util.Log.e("ProductRepository", "Skipping bad product ${document.id}", e)
+                        null
+                    }
                 }
 
                 trySend(products)
@@ -59,7 +63,7 @@ class ProductRepository(
 
         productsCollection
             .document(product.id)
-            .set(product)
+            .set(product.copy(id = ""))
             .await()
     }
 

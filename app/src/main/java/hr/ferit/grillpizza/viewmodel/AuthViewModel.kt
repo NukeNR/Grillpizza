@@ -110,4 +110,27 @@ class AuthViewModel(
     fun clearSuccessMessage() {
         _successMessage.value = null
     }
+
+    fun updateProfile(
+        name: String,
+        phone: String,
+        address: String,
+        onDone: () -> Unit = {}
+    ) {
+        val user = _currentUser.value ?: return
+
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+
+            try {
+                _currentUser.value = repository.updateProfile(user.id, name, phone, address)
+                onDone()
+            } catch (e: Exception) {
+                _error.value = e.localizedMessage ?: "Could not update profile."
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
 }

@@ -1,5 +1,7 @@
 package hr.ferit.grillpizza.model
 
+import com.google.firebase.firestore.Exclude
+
 data class CartItem(
     val productId: String = "",
     val name: String = "",
@@ -7,6 +9,7 @@ data class CartItem(
     val imageUrl: String = "",
     val quantity: Int = 1
 ) {
+    @get:Exclude
     val subtotal: Double
         get() = price * quantity
 

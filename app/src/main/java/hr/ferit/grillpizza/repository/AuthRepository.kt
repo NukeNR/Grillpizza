@@ -7,8 +7,8 @@ import hr.ferit.grillpizza.model.User
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class AuthRepository(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
@@ -17,7 +17,6 @@ class AuthRepository(
 
     private val usersCollection = firestore.collection("users")
 
-    // Register a new user
     suspend fun register(
         name: String,
         email: String,
@@ -25,7 +24,6 @@ class AuthRepository(
         phone: String,
         address: String
     ): User {
-
         val authResult = auth.createUserWithEmailAndPassword(
             email.trim(),
             password
@@ -43,20 +41,11 @@ class AuthRepository(
             role = Role.CUSTOMER.value
         )
 
-        usersCollection
-            .document(firebaseUser.uid)
-            .set(user)
-            .await()
-
+        usersCollection.document(firebaseUser.uid).set(user).await()
         return user
     }
 
-    // Log in an existing user
-    suspend fun login(
-        email: String,
-        password: String
-    ): User {
-
+    suspend fun login(email: String, password: String): User {
         val authResult = auth.signInWithEmailAndPassword(
             email.trim(),
             password
@@ -69,63 +58,67 @@ class AuthRepository(
             ?: throw Exception("User profile not found.")
     }
 
-    // Get the currently logged-in user's profile
     suspend fun getCurrentUser(): User? {
         val firebaseUser = auth.currentUser ?: return null
-
         return getUserProfile(firebaseUser.uid)
     }
 
-    // Get a user profile from Firestore
     suspend fun getUserProfile(userId: String): User? {
-        val document = usersCollection
-            .document(userId)
-            .get()
-            .await()
-
+        val document = usersCollection.document(userId).get().await()
         return document.toObject(User::class.java)
     }
 
-    // Observe authentication changes
+    /**
+     * Emits the signed-in user's profile, or null when signed out.
+     * If the profile can't be read yet (e.g. during registration, before the
+     * document exists), nothing is emitted and the stream stays alive.
+     */
     fun observeAuthState(): Flow<User?> = callbackFlow {
-
         val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
-
             val firebaseUser = firebaseAuth.currentUser
 
             if (firebaseUser == null) {
                 trySend(null)
             } else {
                 launch {
-                    try {
-                        val user = getUserProfile(firebaseUser.uid)
-                        trySend(user)
+                    val user = try {
+                        getUserProfile(firebaseUser.uid)
                     } catch (e: Exception) {
-                        close(e)
+                        null
                     }
+                    if (user != null) trySend(user)
                 }
             }
         }
 
         auth.addAuthStateListener(listener)
-
-        awaitClose {
-            auth.removeAuthStateListener(listener)
-        }
+        awaitClose { auth.removeAuthStateListener(listener) }
     }
 
-    // Send a password reset email
     suspend fun resetPassword(email: String) {
         auth.sendPasswordResetEmail(email.trim()).await()
     }
 
-    // Log out
     fun logout() {
         auth.signOut()
     }
 
-    // Check whether a user is logged in
-    fun isLoggedIn(): Boolean {
-        return auth.currentUser != null
+    fun isLoggedIn(): Boolean = auth.currentUser != null
+
+    suspend fun updateProfile(
+        userId: String,
+        name: String,
+        phone: String,
+        address: String
+    ): User {
+        usersCollection.document(userId).update(
+            mapOf(
+                "name" to name.trim(),
+                "phone" to phone.trim(),
+                "address" to address.trim()
+            )
+        ).await()
+
+        return getUserProfile(userId) ?: throw Exception("User profile not found.")
     }
 }

@@ -1,36 +1,18 @@
 package hr.ferit.grillpizza.ui.customer
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import java.util.Locale
 import hr.ferit.grillpizza.ui.theme.PrimaryRed
+import hr.ferit.grillpizza.util.formatEuro
 
 @Composable
 fun CheckoutScreen(
@@ -41,16 +23,20 @@ fun CheckoutScreen(
         phone: String,
         address: String,
         orderType: String
-    ) -> Unit
+    ) -> Unit,
+    enabled: Boolean = true,
+    initialName: String = "",
+    initialPhone: String = "",
+    initialAddress: String = ""
 ) {
-    var customerName by rememberSaveable { mutableStateOf("") }
-    var phone by rememberSaveable { mutableStateOf("") }
-    var address by rememberSaveable { mutableStateOf("") }
+    var customerName by rememberSaveable { mutableStateOf(initialName) }
+    var phone by rememberSaveable { mutableStateOf(initialPhone) }
+    var address by rememberSaveable { mutableStateOf(initialAddress) }
     var orderType by rememberSaveable { mutableStateOf("Delivery") }
 
-    var nameError by rememberSaveable { mutableStateOf(false) }
-    var phoneError by rememberSaveable { mutableStateOf(false) }
-    var addressError by rememberSaveable { mutableStateOf(false) }
+    var nameError by remember { mutableStateOf(false) }
+    var phoneError by remember { mutableStateOf(false) }
+    var addressError by remember { mutableStateOf(false) }
 
     val isDelivery = orderType == "Delivery"
 
@@ -58,16 +44,9 @@ fun CheckoutScreen(
         bottomBar = {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(
-                    topStart = 20.dp,
-                    topEnd = 20.dp
-                ),
-                elevation = CardDefaults.cardElevation(
-                    defaultElevation = 8.dp
-                ),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(
                     modifier = Modifier
@@ -82,13 +61,8 @@ fun CheckoutScreen(
                             text = "Total ($itemCount items)",
                             style = MaterialTheme.typography.titleMedium
                         )
-
                         Text(
-                            text = String.format(
-                                Locale.GERMANY,
-                                "%.2f €",
-                                totalPrice
-                            ),
+                            text = formatEuro(totalPrice),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = PrimaryRed
@@ -107,20 +81,26 @@ fun CheckoutScreen(
                                 onPlaceOrder(
                                     customerName.trim(),
                                     phone.trim(),
-                                    address.trim(),
+                                    if (isDelivery) address.trim() else "",
                                     orderType
                                 )
                             }
                         },
+                        enabled = enabled,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(54.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text(
-                            text = "Place Order",
-                            style = MaterialTheme.typography.titleMedium
-                        )
+                        if (enabled) {
+                            Text(text = "Place Order", style = MaterialTheme.typography.titleMedium)
+                        } else {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
                     }
                 }
             }
@@ -131,6 +111,7 @@ fun CheckoutScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
+                .imePadding()
                 .padding(paddingValues)
                 .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
@@ -160,16 +141,11 @@ fun CheckoutScreen(
 
             OutlinedTextField(
                 value = customerName,
-                onValueChange = {
-                    customerName = it
-                    nameError = false
-                },
+                onValueChange = { customerName = it; nameError = false },
                 label = { Text("Full Name") },
                 singleLine = true,
                 isError = nameError,
-                supportingText = {
-                    if (nameError) Text("Please enter your name")
-                },
+                supportingText = { if (nameError) Text("Please enter your name") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             )
@@ -178,16 +154,11 @@ fun CheckoutScreen(
 
             OutlinedTextField(
                 value = phone,
-                onValueChange = {
-                    phone = it
-                    phoneError = false
-                },
+                onValueChange = { phone = it; phoneError = false },
                 label = { Text("Phone Number") },
                 singleLine = true,
                 isError = phoneError,
-                supportingText = {
-                    if (phoneError) Text("Please enter your phone number")
-                },
+                supportingText = { if (phoneError) Text("Please enter your phone number") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             )
@@ -208,20 +179,13 @@ fun CheckoutScreen(
             ) {
                 FilterChip(
                     selected = orderType == "Delivery",
-                    onClick = {
-                        orderType = "Delivery"
-                        addressError = false
-                    },
+                    onClick = { orderType = "Delivery"; addressError = false },
                     label = { Text("Delivery") },
                     modifier = Modifier.weight(1f)
                 )
-
                 FilterChip(
                     selected = orderType == "Pickup",
-                    onClick = {
-                        orderType = "Pickup"
-                        addressError = false
-                    },
+                    onClick = { orderType = "Pickup"; addressError = false },
                     label = { Text("Pickup") },
                     modifier = Modifier.weight(1f)
                 )
@@ -232,20 +196,13 @@ fun CheckoutScreen(
 
                 OutlinedTextField(
                     value = address,
-                    onValueChange = {
-                        address = it
-                        addressError = false
-                    },
+                    onValueChange = { address = it; addressError = false },
                     label = { Text("Delivery Address") },
-                    placeholder = {
-                        Text("Street, house number, city")
-                    },
+                    placeholder = { Text("Street, house number, city") },
                     minLines = 2,
                     isError = addressError,
                     supportingText = {
-                        if (addressError) {
-                            Text("Please enter your delivery address")
-                        }
+                        if (addressError) Text("Please enter your delivery address")
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -265,9 +222,7 @@ fun CheckoutScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Row(
                     modifier = Modifier
@@ -275,16 +230,10 @@ fun CheckoutScreen(
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    RadioButton(
-                        selected = true,
-                        onClick = {}
-                    )
+                    RadioButton(selected = true, onClick = {})
 
                     Column {
-                        Text(
-                            text = "Cash",
-                            fontWeight = FontWeight.SemiBold
-                        )
+                        Text(text = "Cash", fontWeight = FontWeight.SemiBold)
                         Text(
                             text = "Pay when you receive your order or collect it.",
                             style = MaterialTheme.typography.bodySmall,
@@ -307,9 +256,7 @@ fun CheckoutScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(
                     modifier = Modifier
@@ -321,10 +268,7 @@ fun CheckoutScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text("Number of items")
-                        Text(
-                            text = itemCount.toString(),
-                            fontWeight = FontWeight.SemiBold
-                        )
+                        Text(text = itemCount.toString(), fontWeight = FontWeight.SemiBold)
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -333,16 +277,9 @@ fun CheckoutScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+                        Text(text = "Total", fontWeight = FontWeight.Bold)
                         Text(
-                            text = "Total",
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = String.format(
-                                Locale.GERMANY,
-                                "%.2f €",
-                                totalPrice
-                            ),
+                            text = formatEuro(totalPrice),
                             fontWeight = FontWeight.Bold,
                             color = PrimaryRed
                         )

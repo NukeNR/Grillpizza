@@ -1,34 +1,14 @@
 package hr.ferit.grillpizza.ui.auth
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -36,25 +16,31 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 
+/** onRegister(fullName, email, phone, password) */
 @Composable
 fun RegisterScreen(
     onRegister: (String, String, String, String) -> Unit,
-    onLoginClick: () -> Unit
+    onLoginClick: () -> Unit,
+    isLoading: Boolean = false,
+    serverError: String? = null
 ) {
     var fullName by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var phone by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var confirmPassword by rememberSaveable { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
 
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
     var confirmPasswordVisible by rememberSaveable { mutableStateOf(false) }
-    var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    val shownError = errorMessage ?: serverError
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .imePadding()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -77,15 +63,10 @@ fun RegisterScreen(
 
         OutlinedTextField(
             value = fullName,
-            onValueChange = {
-                fullName = it
-                errorMessage = null
-            },
+            onValueChange = { fullName = it; errorMessage = null },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Full name") },
-            leadingIcon = {
-                Icon(Icons.Default.Person, contentDescription = null)
-            },
+            leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
             singleLine = true
         )
 
@@ -93,121 +74,76 @@ fun RegisterScreen(
 
         OutlinedTextField(
             value = email,
-            onValueChange = {
-                email = it
-                errorMessage = null
-            },
+            onValueChange = { email = it; errorMessage = null },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Email address") },
-            leadingIcon = {
-                Icon(Icons.Default.Email, contentDescription = null)
-            },
+            leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Email
-            )
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         OutlinedTextField(
             value = phone,
-            onValueChange = {
-                phone = it
-                errorMessage = null
-            },
+            onValueChange = { phone = it; errorMessage = null },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Phone number") },
-            leadingIcon = {
-                Icon(Icons.Default.Phone, contentDescription = null)
-            },
+            leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null) },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Phone
-            )
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         OutlinedTextField(
             value = password,
-            onValueChange = {
-                password = it
-                errorMessage = null
-            },
+            onValueChange = { password = it; errorMessage = null },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Password") },
-            leadingIcon = {
-                Icon(Icons.Default.Lock, contentDescription = null)
-            },
+            leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
             trailingIcon = {
-                IconButton(
-                    onClick = {
-                        passwordVisible = !passwordVisible
-                    }
-                ) {
+                IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
-                        imageVector = if (passwordVisible)
-                            Icons.Default.VisibilityOff
-                        else
-                            Icons.Default.Visibility,
+                        imageVector = if (passwordVisible) Icons.Default.VisibilityOff
+                        else Icons.Default.Visibility,
                         contentDescription = "Toggle password visibility"
                     )
                 }
             },
             singleLine = true,
-            visualTransformation = if (passwordVisible)
-                VisualTransformation.None
-            else
-                PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password
-            )
+            visualTransformation = if (passwordVisible) VisualTransformation.None
+            else PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         OutlinedTextField(
             value = confirmPassword,
-            onValueChange = {
-                confirmPassword = it
-                errorMessage = null
-            },
+            onValueChange = { confirmPassword = it; errorMessage = null },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Confirm password") },
-            leadingIcon = {
-                Icon(Icons.Default.Lock, contentDescription = null)
-            },
+            leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
             trailingIcon = {
-                IconButton(
-                    onClick = {
-                        confirmPasswordVisible = !confirmPasswordVisible
-                    }
-                ) {
+                IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
                     Icon(
-                        imageVector = if (confirmPasswordVisible)
-                            Icons.Default.VisibilityOff
-                        else
-                            Icons.Default.Visibility,
+                        imageVector = if (confirmPasswordVisible) Icons.Default.VisibilityOff
+                        else Icons.Default.Visibility,
                         contentDescription = "Toggle confirm password visibility"
                     )
                 }
             },
             singleLine = true,
-            visualTransformation = if (confirmPasswordVisible)
-                VisualTransformation.None
-            else
-                PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password
-            )
+            visualTransformation = if (confirmPasswordVisible) VisualTransformation.None
+            else PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
         )
 
-        if (errorMessage != null) {
+        shownError?.let {
             Spacer(modifier = Modifier.height(12.dp))
-
             Text(
-                text = errorMessage!!,
+                text = it,
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -218,42 +154,36 @@ fun RegisterScreen(
         Button(
             onClick = {
                 when {
-                    fullName.isBlank() ||
-                            email.isBlank() ||
-                            phone.isBlank() ||
-                            password.isBlank() ||
-                            confirmPassword.isBlank() -> {
+                    fullName.isBlank() || email.isBlank() || phone.isBlank() ||
+                            password.isBlank() || confirmPassword.isBlank() ->
                         errorMessage = "Please fill in all fields."
-                    }
 
-                    !android.util.Patterns.EMAIL_ADDRESS
-                        .matcher(email.trim()).matches() -> {
+                    !android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() ->
                         errorMessage = "Please enter a valid email address."
-                    }
 
-                    password.length < 6 -> {
+                    password.length < 6 ->
                         errorMessage = "Password must contain at least 6 characters."
-                    }
 
-                    password != confirmPassword -> {
+                    password != confirmPassword ->
                         errorMessage = "Passwords do not match."
-                    }
 
-                    else -> {
-                        onRegister(
-                            fullName.trim(),
-                            email.trim(),
-                            phone.trim(),
-                            password
-                        )
-                    }
+                    else -> onRegister(fullName.trim(), email.trim(), phone.trim(), password)
                 }
             },
+            enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
         ) {
-            Text("Create Account")
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            } else {
+                Text("Create Account")
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
