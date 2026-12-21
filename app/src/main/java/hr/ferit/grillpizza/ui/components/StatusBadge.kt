@@ -1,7 +1,7 @@
 package hr.ferit.grillpizza.ui.components
 
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,13 +25,15 @@ fun StatusBadge(
     status: String,
     modifier: Modifier = Modifier
 ) {
-    val (container, content) = when (status.uppercase()) {
+    val colors = when (status.uppercase()) {
         "PENDING" -> WarningContainer to WarningOrange
         "PREPARING" -> InfoContainer to InfoBlue
         "READY", "COMPLETED" -> SuccessContainer to SuccessGreen
         "CANCELLED", "CANCELED" -> ErrorContainer to ErrorRed
         else -> BorderColor to SecondaryText
     }
+    val container = colors.first
+    val content = colors.second
 
     Surface(
         modifier = modifier,

@@ -21,7 +21,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import kotlinx.coroutines.delay
 import hr.ferit.grillpizza.model.Order
 import hr.ferit.grillpizza.ui.admin.AdminMenuScreen
 import hr.ferit.grillpizza.ui.admin.AdminOrderDetailsScreen
@@ -39,11 +38,12 @@ import hr.ferit.grillpizza.ui.customer.OrderDetailsScreen
 import hr.ferit.grillpizza.ui.customer.OrdersScreen
 import hr.ferit.grillpizza.ui.customer.ProductDetailsScreen
 import hr.ferit.grillpizza.ui.customer.ProfileScreen
+import hr.ferit.grillpizza.viewmodel.AdminViewModel
 import hr.ferit.grillpizza.viewmodel.AuthViewModel
 import hr.ferit.grillpizza.viewmodel.CartViewModel
 import hr.ferit.grillpizza.viewmodel.MenuViewModel
 import hr.ferit.grillpizza.viewmodel.OrderViewModel
-import hr.ferit.grillpizza.viewmodel.AdminViewModel
+import kotlinx.coroutines.delay
 
 @Composable
 fun AppNavGraph() {
@@ -138,7 +138,7 @@ fun AppNavGraph() {
             // AUTHENTICATION
 
             composable(Screen.Splash.route) {
-                SplashScreen(onContinue = {})
+                SplashScreen()
                 LaunchedEffect(Unit) {
                     delay(1200)
                     if (authViewModel.currentUser.value == null) {
